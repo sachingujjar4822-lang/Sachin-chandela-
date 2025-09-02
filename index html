@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Haryana Police Mock Test</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; }
+    .hidden { display: none; }
+    button { margin: 5px; padding: 10px 20px; }
+    input { margin: 5px; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Welcome to Haryana Police Mock Test</h1>
+  <button onclick="startMock(1)">Mock Test 1</button>
+  <button onclick="startMock(2)">Mock Test 2</button>
+  <button onclick="showAdmin()">Admin Panel</button>
+
+  <!-- Quiz -->
+  <div id="quizContainer" class="hidden">
+    <h2 id="question"></h2>
+    <div id="options"></div>
+    <button onclick="nextQuestion()">Next</button>
+  </div>
+
+  <!-- Result -->
+  <div id="result" class="hidden"></div>
+
+  <!-- Admin -->
+  <div id="adminLogin" class="hidden">
+    <h2>Admin Login</h2>
+    <input type="password" id="password" placeholder="Enter Password">
+    <button onclick="login()">Login</button>
+  </div>
+
+  <div id="adminPanel" class="hidden">
+    <h2>Add New Question</h2>
+    <input type="text" id="newQuestion" placeholder="Question"><br>
+    <input type="text" id="opt1" placeholder="Option 1"><br>
+    <input type="text" id="opt2" placeholder="Option 2"><br>
+    <input type="text" id="opt3" placeholder="Option 3"><br>
+    <input type="text" id="opt4" placeholder="Option 4"><br>
+    <input type="number" id="correct" placeholder="Correct Option (0-3)"><br>
+    <button onclick="saveQuestion()">Save Question</button>
+    <p id="msg"></p>
+  </div>
+
+  <script>
+    // --- Question Data (Direct Code में)
+    const questions = {
+      mock1: [
+        { question: "Haryana Police was established in which year?", options: ["1966", "1972", "1980", "1990"], answer: 0 },
+        { question: "Which is the capital of Haryana?", options: ["Gurugram", "Faridabad", "Chandigarh", "Hisar"], answer: 2 },
+        { question: "Which district is known as 'Milk Pail of India'?", options: ["Karnal", "Kurukshetra", "Jind", "Rohtak"], answer: 0 }
+      ],
+      mock2: [
+        { question: "What is the state animal of Haryana?", options: ["Deer", "Blackbuck", "Lion", "Tiger"], answer: 1 },
+        { question: "Who was the first CM of Haryana?", options: ["Bhajan Lal", "Bansi Lal", "Pandit Bhagwat Dayal Sharma", "Devi Lal"], answer: 2 },
+        { question: "Which river passes through Yamunanagar?", options: ["Ganga", "Yamuna", "Ghaggar", "Saraswati"], answer: 1 }
+      ]
+    };
+
+    let currentMock = 0, currentQuestion = 0, score = 0;
+
+    function startMock(mockNumber) {
+      currentMock = mockNumber;
+      currentQuestion = 0; score = 0;
+      document.querySelector("h1").classList.add("hidden");
+      document.querySelectorAll("button")[0].classList.add("hidden");
+      document.querySelectorAll("button")[1].classList.add("hidden");
+      document.querySelectorAll("button")[2].classList.add("hidden");
+      document.getElementById("quizContainer").classList.remove("hidden");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = questions[`mock${currentMock}`][currentQuestion];
+      document.getElementById("question").innerText = q.question;
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(i);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected) {
+      const q = questions[`mock${currentMock}`][currentQuestion];
+      if (selected === q.answer) score++;
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion < questions[`mock${currentMock}`].length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById("quizContainer").classList.add("hidden");
+      const resultDiv = document.getElementById("result");
+      resultDiv.classList.remove("hidden");
+      resultDiv.innerHTML = `<h2>Score: ${score}/${questions[`mock${currentMock}`].length}</h2>`;
+    }
+
+    // --- Admin Panel ---
+    function showAdmin() {
+      document.getElementById("adminLogin").classList.remove("hidden");
+    }
+
+    function login() {
+      const pass = document.getElementById("password").value;
+      if (pass === "Chandela@12345") {
+        document.getElementById("adminLogin").classList.add("hidden");
+        document.getElementById("adminPanel").classList.remove("hidden");
+      } else {
+        alert("Wrong Password!");
+      }
+    }
+
+    function saveQuestion() {
+      const q = document.getElementById("newQuestion").value;
+      const options = [
+        document.getElementById("opt1").value,
+        document.getElementById("opt2").value,
+        document.getElementById("opt3").value,
+        document.getElementById("opt4").value
+      ];
+      const ans = parseInt(document.getElementById("correct").value);
+      const newQ = { question: q, options: options, answer: ans };
+      document.getElementById("msg").innerText =
+        "New Question (Copy & Paste in code): " + JSON.stringify(newQ);
+    }
+  </script>
+</body>
+</html>
